@@ -4,17 +4,29 @@
 
 1. `df.filter(...).select(...)` seul : que calcule Spark ? Et après `.count()` ?
 
+Spark ne calcule rien, il calcule uniquement apres une transformation comme count() par exemeple.
+
 2. `filter` et `groupBy` : quelle différence pour le déplacement des données ?
 
+Il n'y a pas de Exchange pour filter alors que oui por groupby.
+
 3. 40 000 lignes : Spark est-il le bon outil ? Qu'est-ce qui te ferait changer d'avis ?
+
+Pas forcément car le volume de données est faible. Par contre si elles ont pour vocation de grossir why not.
 
 ## Après le niveau 1
 
 4. Pourquoi un schéma explicite plutôt que `inferSchema` ?
 
+Car inferSchema peux mal effectuer le typage de certaines colonnes.
+
 5. Pourquoi Parquet plutôt que CSV ? À quoi sert `partitionBy` ?
 
+On privilegie le parquet car il est plus rapide a lire et on peut faire du partition pruning avec. PartitionBy sert a diviser le fichier parquet en fonction de ce que l'on choisi comme partition(departemet ici).
+
 6. Colle la ligne `Exchange` de ton plan. Que représente-t-elle ?
+
+Cette ligne represente le passage d'un stage à un autre, Spark redistribue les données entre les partitions du dataframe.
 
 ## Après le niveau 2
 

@@ -32,7 +32,11 @@ Cette ligne represente le passage d'un stage à un autre, Spark redistribue les 
 
 7. Qu'est-ce qui change dans le plan entre `SortMergeJoin` et `BroadcastHashJoin` ? Quand la diffusion est-elle une mauvaise idée ?
 
+SortMergeJoin provoque deux Exchange avec shuffle (un pour chaque table) car il redistribue chaque table en fonction de la clé. Pour le BroadCastHashJoin au lieu de redistribuer les deux tables, Spark diffuse une copie de la petite table aux executors qui traitent la grande table, il y a pas de shuffle mais un broadcast exchange. Le broadcast devient une mauvaise idée lorsque la table est trop volumineuse pour etre diffusée ou le nombre d'executors est trop elevée (chaquze table est copiée sur un executor).
+
 8. Pourquoi 200 partitions de shuffle est une mauvaise valeur ici ? Et sur 3,7 millions de lignes ?
+
+Chaque partition dois gerer entre quelques dizaines  a 200 Mo de données, donc tout depend du poids du dataset, ici en locurrence pour 40K lignes nous avons 1,7Mo de données ce qui fait pour 200 partitions 8,5ko ce qui est trop petit et peut provoquer une qugmentation du coup de gestion de spark inutielemnt.Pour 3,7M de lignes soit 157Mo de données on aurait que 800ko par partition ce qui reste plus conséquent mais encore trop peu.
 
 ## Après le niveau 3
 
